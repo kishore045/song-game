@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Song Round</title>
+  <style>
+    body {
+      margin:0; font-family:Arial,sans-serif;
+      background: linear-gradient(180deg,#0b1020,#1a1f3a);
+      color:#fff; display:flex; flex-direction:column;
+      align-items:center; min-height:100vh; padding:20px;
+    }
+    h1 { margin:20px 0; }
+
+    /* Box wrapper */
+    .photo {
+      width: 100%;
+      max-width: 900px;   /* big screen la max */
+      perspective: 1200px;
+      margin-top: 20px;
+      aspect-ratio: 16/9;   /* 🔑 keeps 16:9 box */
+      position: relative;
+    }
+    .inner {
+      width:100%; height:100%; position:relative;
+      transform-style:preserve-3d; transition:transform 1s;
+    }
+    .flipped { transform:rotateY(180deg); }
+
+    .front, .back {
+      position:absolute; width:100%; height:100%;
+      backface-visibility:hidden; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden; background:#000;
+    }
+
+    /* Image Clue */
+    .front img {
+      width:100%; height:100%;
+      object-fit:contain;   /* full image show */
+      border-radius:12px;
+    }
+
+    /* Video */
+    .back {
+      transform:rotateY(180deg);
+    }
+    .back video {
+      width:100%; height:100%;
+      object-fit:contain;   /* full video show */
+      border-radius:12px;
+      background:#000;
+    }
+
+    button {
+      margin:10px; padding:12px 20px;
+      border:none; border-radius:8px;
+      background:#ff9800; color:#fff; cursor:pointer;
+      font-size:16px;
+    }
+    button:hover { background:#e68900; }
+
+    .controls {
+      margin-top:20px; 
+      display:flex; align-items:center; gap:15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎭 Song Round</h1>
+
+  <div class="photo">
+    <div class="inner" id="photoCard">
+      <!-- FRONT: Image Clue -->
+      <div class="front">
+        <img id="clueImg" src="images/1.png" alt="Clue">
+      </div>
+      <!-- BACK: Video -->
+      <div class="back">
+        <video id="songVideo" controls>
+          <source id="videoSource" src="videos/song1.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+
+  <button id="revealBtn">✨ Reveal Now</button>
+
+  <div class="controls">
+    <button id="prevBtn">⬅ Back</button>
+    <span id="counter">1 / 15</span>
+    <button id="nextBtn">➡ Next</button>
+  </div>
+
+  <script>
+    const CLUES = [
+      { img:"images/1.png",  video:"videos/song1.webm" },
+      { img:"images/2.png",  video:"videos/song2.webm" },
+      { img:"images/3.png",  video:"videos/song3.webm" },
+      { img:"images/4.png",  video:"videos/song4.webm" },
+      { img:"images/5.png",  video:"videos/song5.mp4" },
+      { img:"images/6.png",  video:"videos/song6.webm" },
+      { img:"images/7.png",  video:"videos/song7.mp4" },
+      { img:"images/8.png",  video:"videos/song8.webm" },
+      { img:"images/9.png",  video:"videos/song9.mp4" },
+      { img:"images/10.png", video:"videos/song10.webm" },
+      { img:"images/11.png", video:"videos/song11.webm" },
+      { img:"images/12.png", video:"videos/song12.mp4" },
+      { img:"images/13.png", video:"videos/song13.mp4" },
+      { img:"images/14.png", video:"videos/song14.webm" },
+      { img:"images/15.png", video:"videos/song15.mp4" }
+    ];
+
+    let current = 0;
+    const card = document.getElementById("photoCard");
+    const clueImg = document.getElementById("clueImg");
+    const video = document.getElementById("songVideo");
+    const videoSource = document.getElementById("videoSource");
+    const counter = document.getElementById("counter");
+
+    function loadClue(index) {
+      const c = CLUES[index];
+      clueImg.src = c.img;
+      videoSource.src = c.video;
+      video.load();
+      card.classList.remove("flipped");
+      counter.textContent = (index+1) + " / " + CLUES.length;
+    }
+
+    document.getElementById("revealBtn").addEventListener("click", () => {
+      card.classList.add("flipped");
+      setTimeout(() => video.play(), 1000);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (current < CLUES.length-1) {
+        current++;
+        loadClue(current);
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (current > 0) {
+        current--;
+        loadClue(current);
+      }
+    });
+
+    // initial load
+    loadClue(current);
+  </script>
+</body>
+</html>

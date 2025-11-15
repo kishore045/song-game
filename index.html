@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Song Flip Dice Game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1020, #1a1f3a);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 { margin: 10px 0; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-gap: 16px;
+      margin-top: 20px;
+    }
+    .card {
+      width: 120px;
+      height: 120px;
+      perspective: 1000px;
+    }
+    .inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 3s;
+    }
+    .flipped { transform: rotateY(180deg); }
+    .front, .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 18px;
+    }
+    .front {
+      background: #272b45;
+      border: 2px dashed #4f46e5;
+    }
+    .back {
+      background: #4f46e5;
+      transform: rotateY(180deg);
+    }
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #7c3aed;
+      color: #fff;
+      cursor: pointer;
+    }
+    .dice {
+      margin-top: 20px;
+      font-size: 40px;
+      padding: 20px;
+      background: #111629;
+      border-radius: 12px;
+      border: 2px solid #4f46e5;
+    }
+    footer {
+      margin-top: auto;
+      font-size: 13px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎶 Song Flip Dice Game</h1>
+  <div id="songCounter">Song 1 / 15</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="dice" id="dice">🎲</div>
+  <button id="rollBtn">Roll Dice</button>
+
+  <div class="controls">
+    <button id="prevBtn">⬅ Prev</button>
+    <button id="nextBtn">Next ➡</button>
+    <button id="playBtn">▶ Play Song</button>
+    <button id="revealBtn">Reveal All</button>
+    <button id="nextbutn" style="background-color: aqua;">Next Round</button>
+  </div>
+
+  <footer>Flip the cards one by one or reveal them all!</footer>
+
+  <audio id="audioPlayer"></audio>
+
+  <script>
+    
+    const SONGS = [
+      ["Poovey", "Poovey", "nee bodhaikkollum", "paadam", "Manam", "kaatraippola odum"],
+      ["Uyir rendum", "uraaya kanden", "Nerungaamalae", "Unai indri", "enakku ethu", "Edhirkaalamae"],
+      ["Vaazhkka", "rattinam", "Thanda", "Thinam", "Suthuthu jora", "Adhu"],
+      ["Then malai", "thekkukku neethaan", "Unthan thozhgalil", "idam tharalaama", "Naan ", "saayum"],
+      ["Kaalayila kaadhal", "madhiyanam", "thaali", "katti", "Saayungaalam", "thennilavu"],
+      ["Karaimeethilae", "iru paathamai", "Vaa vaazhalam", "vaazhalam", "Mounamai ", "thedalam"],
+      ["Hey", "mallipoo", "vachu", "vachu", "vadudhae", "andha"],
+      ["Enname", "en unnala", "Ulla puguthunthu", "thannala", "Kanname", "en kannala"],
+      ["Kaathellam", "kaadhal", "aagum", "Kaalamae", "ninnu", "oodum"],
+      ["Pathavaikkum", "parvaikkaaraa", "poruthidiveeraa", "Thodarndhu ", "padhara ", "seiveeraa"],
+      ["Annabelle ah", "Ellam namma", "foreign pei", "Anbe", "undhan", "number"],
+      ["Alaiye", "alaiye", "kaattula", "mazhaiye", "Allalley", "alla Dude"],
+      ["Ini rashmika ", "Vandhalum", "Zendaya -va ", "ninnaalum", "Thirumbi", "paakka"],
+      ["Vambukku", " neeyaa", "izhukkadha", "En kitta", "serndhu", "erakkatha"],
+      [" En kaadhal", "solla", "neramillai", "Un kaadhal", "solla", "thevayillai"]
+    ];
+
+    const AUDIO_FILES = Array.from({length: SONGS.length}, (_, i) => `audio/${i+1}.mp3`);
+
+    let currentSong = 0;
+    const board = document.getElementById("board");
+    const songCounter = document.getElementById("songCounter");
+    const diceEl = document.getElementById("dice");
+    const audioPlayer = document.getElementById("audioPlayer");
+
+    function renderBoard() {
+      board.innerHTML = "";
+      SONGS[currentSong].forEach((word, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="inner" id="card-${idx}">
+            <div class="front">?</div>
+            <div class="back">${word}</div>
+          </div>
+        `;
+        board.appendChild(card);
+      });
+      songCounter.textContent = `Song ${currentSong + 1} / ${SONGS.length}`;
+      audioPlayer.src = AUDIO_FILES[currentSong];
+    }
+
+    function rollDice() {
+      const num = Math.floor(Math.random() * 6) + 1;
+      diceEl.textContent = num;
+      const card = document.getElementById(`card-${num - 1}`);
+      if (card) {
+        card.classList.add("flipped");
+      }
+    }
+
+    function revealAll() {
+      const cards = document.querySelectorAll(".inner");
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add("flipped");
+        }, index * 1500); // delay each flip by 1.5s
+      });
+    }
+
+    document.getElementById("rollBtn").addEventListener("click", rollDice);
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentSong = (currentSong + 1) % SONGS.length;
+      renderBoard();
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      currentSong = (currentSong - 1 + SONGS.length) % SONGS.length;
+      renderBoard();
+    });
+    document.getElementById("playBtn").addEventListener("click", () => {
+      audioPlayer.currentTime = 0;
+      audioPlayer.play();
+    });
+    document.getElementById("revealBtn").addEventListener("click", revealAll);
+
+    renderBoard();
+    document.getElementById("nextbutn").addEventListener("click", () => {
+  window.location.href = "next.html"; // next round page ku pogum
+});
+
+  </script>
+</body>
+</html>
